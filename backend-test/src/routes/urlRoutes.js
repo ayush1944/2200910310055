@@ -5,8 +5,8 @@ import { verifyGoogleToken } from "../middleware/authMiddleware.js";
 const router = express.Router();
 
 
-router.post("/shorten", verifyGoogleToken, shortenUrl);
-router.get("/my-urls", verifyGoogleToken, getMyUrls);
+router.post("/shorten",  shortenUrl);
+router.get("/my-urls",  getMyUrls);
 
 
 router.get("/test", (req, res) => {
