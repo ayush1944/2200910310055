@@ -1,31 +1,40 @@
-import dotenv from 'dotenv';
+import dotenv from "dotenv";
 dotenv.config();
-import express from 'express';
-import cors from 'cors';
-import connectDB from './src/config/db.js';
-// import router from './src/routes/short_url.route.js'
-// import { authRoutes } from './src/routes/auth.route.js';
-// import cookieParser from 'cookie-parser';
-// import { userRoutes } from './src/routes/user.route.js';
+
+import express from "express";
+import cors from "cors";
+import connectDB from "./src/config/db.js";
+import urlRoutes from "./src/routes/urlRoutes.js";
+
+// import { authRoutes } from "./src/routes/auth.route.js";
+// import cookieParser from "cookie-parser";
+// import { userRoutes } from "./src/routes/user.route.js";
+import { setToken, expressMiddleware, log } from "../logging-middleware/index.js";
 
 const app = express();
 
-app.use(cors({
-  origin: '*',
-  credentials: true 
-}));
+connectDB();
 
+
+setToken(process.env.ACCESS_TOKEN);
+
+
+app.use(expressMiddleware());
+
+
+app.use(cors({ origin: "*", credentials: true }));
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
 // app.use(cookieParser());
-// app.use(express.json());
-// app.use(express.urlencoded({ extended: true }));
-
-// Set up the router
-// app.use('/', router);
-// app.use('/', authRoutes());
-// app.use('/', userRoutes());
 
 
-app.listen(process.env.PORT, () => {
-  console.log(`Server is running on port ${process.env.PORT}`);
-  connectDB();
+app.use("/api/url", urlRoutes);
+// app.use("/", authRoutes());
+// app.use("/", userRoutes());
+
+
+const PORT = process.env.PORT || 5000;
+app.listen(PORT, () => {
+  log("backend", "info", "service", `Server running on port ${PORT}`);
+  console.log(`Server is running on port ${PORT}`);
 });
